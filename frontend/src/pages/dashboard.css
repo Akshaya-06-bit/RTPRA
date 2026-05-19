@@ -1,58 +1,100 @@
+/* ==========================================================================
+   DASHBOARD STRUCTURE & GRID ARCHITECTURE
+   ========================================================================== */
+
 .dashboard-layout {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   background: var(--bg-primary);
+  position: relative;
 }
 
 .dashboard-main {
   flex: 1;
-  padding: 16px 20px 32px;
+  /* Fluid padding that shrinks gracefully on small screens without shifting content */
+  padding: clamp(12px, 2vw, 24px) clamp(16px, 3vw, 32px) 48px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px; /* Enhanced internal component breathing room */
   max-width: 1600px;
   margin: 0 auto;
   width: 100%;
 }
 
+/* --- Top Section (e.g., Summary KPIs or Stats Counters) --- */
 .dashboard-top {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
 }
 
+/* --- Mid Section (e.g., Primary Charts & Task Flow panels) --- */
 .dashboard-mid {
   display: grid;
+  /* 3-Column setup: Balanced layout scaling down to a fixed side-panel width */
   grid-template-columns: 1fr 1fr 340px;
-  gap: 16px;
-  align-items: start;
+  gap: 20px;
+  align-items: start; /* Prevents cards from stretching vertically to match neighbors */
 }
 
 .dashboard-mid-right {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
+/* --- Bottom Section (e.g., Detailed Table Feeds & Secondary Utilities) --- */
 .dashboard-bot {
   display: grid;
   grid-template-columns: 1fr 1fr 340px;
-  gap: 16px;
+  gap: 20px;
   align-items: start;
 }
 
-@media (max-width: 1200px) {
+/* ==========================================================================
+   RESPONSIVE MEDIA SYSTEM (FLUID BREAKPOINTS)
+   ========================================================================== */
+
+/* Medium Desktop Viewports & Large Tablets */
+@media (max-width: 1280px) {
   .dashboard-mid,
   .dashboard-bot {
     grid-template-columns: 1fr 1fr;
   }
-  .dashboard-mid-right { grid-column: 1 / -1; flex-direction: row; }
+  
+  .dashboard-mid-right { 
+    grid-column: 1 / -1; 
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
 }
 
+/* Small Tablets & Large Mobile Screens */
+@media (max-width: 992px) {
+  .dashboard-top {
+    grid-template-columns: 1fr; /* Stack top metrics early for data legibility */
+  }
+}
+
+/* Smartphones & Small Viewports */
 @media (max-width: 768px) {
+  .dashboard-main {
+    padding-bottom: 32px; /* Reduce bottom margin overlap on small devices */
+    gap: 16px; /* Bring blocks together slightly closer for density safety */
+  }
+
   .dashboard-top,
   .dashboard-mid,
-  .dashboard-bot { grid-template-columns: 1fr; }
-  .dashboard-mid-right { flex-direction: column; }
+  .dashboard-bot { 
+    grid-template-columns: 1fr; 
+    gap: 16px;
+  }
+  
+  .dashboard-mid-right { 
+    grid-column: auto;
+    grid-template-columns: 1fr; 
+    gap: 16px;
+  }
 }

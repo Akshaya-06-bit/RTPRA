@@ -14,11 +14,15 @@ export default function SimulationControls() {
     antiStarvationEnabled: true,
   });
 
-  const handleStart = () => start(localConfig);
+  // While a simulation exists, show the server's real config (e.g. after loading a scenario)
+  const shown = state === 'idle' ? localConfig : { ...localConfig, ...config };
+
+  const handleStart = () => start(localConfig).catch(() => {});
   const handleToggle = (key) => {
-    const updated = { ...localConfig, [key]: !localConfig[key] };
-    setLocalConfig(updated);
-    if (state !== 'idle') updateConfig(updated);
+    const value = !shown[key];
+    setLocalConfig(p => ({ ...p, [key]: value }));
+    // Send only the changed flag so other settings (resources, speed) are kept
+    if (state !== 'idle') updateConfig({ [key]: value }).catch(() => {});
   };
 
   return (
@@ -34,14 +38,14 @@ export default function SimulationControls() {
           <div className="form-group">
             <label className="form-label">Resources</label>
             <input className="form-input" type="number" min={1} max={20}
-              value={localConfig.totalResources}
+              value={shown.totalResources}
               onChange={e => setLocalConfig(p => ({ ...p, totalResources: Number(e.target.value) }))}
               disabled={state !== 'idle'} />
           </div>
           <div className="form-group">
             <label className="form-label">Mode</label>
             <select className="form-input"
-              value={localConfig.mode}
+              value={shown.mode}
               onChange={e => setLocalConfig(p => ({ ...p, mode: e.target.value }))}
               disabled={state !== 'idle'}>
               <option value="hospital">🏥 Hospital</option>
@@ -54,11 +58,11 @@ export default function SimulationControls() {
         <div className="toggle-row">
           <ToggleChip
             label="Preemption"
-            active={localConfig.preemptionEnabled}
+            active={shown.preemptionEnabled}
             onClick={() => handleToggle('preemptionEnabled')} />
           <ToggleChip
             label="Anti-Starvation"
-            active={localConfig.antiStarvationEnabled}
+            active={shown.antiStarvationEnabled}
             onClick={() => handleToggle('antiStarvationEnabled')} />
         </div>
 

@@ -52,7 +52,7 @@ exports.loadScenario = (req, res) => {
   }
 
   engine.reset();
-  engine.configure(scenario.config);
+  engine.configure(scenario.config, { replace: true });
 
   // Build in-memory task objects (no DB persistence for scenarios)
   const mongoose = require('mongoose');
@@ -96,7 +96,8 @@ exports.updateConfig = (req, res) => {
   }
 
   // Block resource pool changes while simulation is actively running
-  if (engine.state === 'running') {
+  if (engine.state === 'running' && config.totalResources !== undefined
+      && Number(config.totalResources) !== engine.config.totalResources) {
     return res.status(409).json({
       success: false,
       message: 'Cannot update resources while simulation is running. Pause first.',

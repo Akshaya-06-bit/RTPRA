@@ -23,7 +23,7 @@ function computeEffectivePriority(task, config) {
 function applyAging(queuedTasks, currentTick, config) {
   const boosted = [];
   for (const task of queuedTasks) {
-    const waitedTicks = currentTick - task.arrivalTick;
+    const waitedTicks = Math.max(0, currentTick - (task.arrivalTick ?? 0));
     const intervals = Math.floor(waitedTicks / config.agingIntervalTicks);
     const newBoost = intervals * config.agingBoostAmount;
     if (newBoost > task.agingBoost) {

@@ -52,8 +52,9 @@ class SchedulerEngine {
 
   // ─── Configuration ────────────────────────────────────────────────────────
 
-  configure(config) {
-    this.config = { ...DEFAULT_CONFIG, ...config };
+  configure(config, { replace = false } = {}) {
+    this.config = { ...(replace ? DEFAULT_CONFIG : this.config), ...config };
+    this._broadcastState();
   }
 
   // ─── Task Management ──────────────────────────────────────────────────────
@@ -202,6 +203,12 @@ class SchedulerEngine {
 
     while (attempts-- > 0 && !this.queue.isEmpty()) {
       const task = this.queue.dequeue();
+
+      // Not arrived yet — keep it waiting in the queue
+      if ((task.arrivalTick ?? 0) > this.currentTick) {
+        deferred.push(task);
+        continue;
+      }
 
       // Feasibility check
       if (!isFeasible(task, this.currentTick)) {

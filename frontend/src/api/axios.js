@@ -14,9 +14,11 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) {
+    // A failed login/register also returns 401 — let the form show the error
+    const isAuthCall = /\/auth\/(login|register)$/.test(err.config?.url || '');
+    if (err.response?.status === 401 && !isAuthCall) {
       localStorage.removeItem('token');
-      window.location.href = '/login';
+      if (window.location.pathname !== '/login') window.location.assign('/login');
     }
     return Promise.reject(err);
   }

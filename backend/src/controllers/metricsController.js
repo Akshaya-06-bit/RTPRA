@@ -1,7 +1,7 @@
-const engine = require('../services/engineInstance');
+const engineManager = require('../services/engineManager');
 
 exports.getCurrentMetrics = (req, res) => {
-  const snapshot = engine.getSnapshot();
+  const snapshot = engineManager.getEngine(req.user._id.toString()).getSnapshot();
   res.json({
     success: true,
     metrics: snapshot.metrics,
@@ -11,6 +11,6 @@ exports.getCurrentMetrics = (req, res) => {
 };
 
 exports.getChartData = (req, res) => {
-  const snapshot = engine.getSnapshot();
+  const snapshot = engineManager.getEngine(req.user._id.toString()).getSnapshot();
   res.json({ success: true, chartData: snapshot.chartData });
 };

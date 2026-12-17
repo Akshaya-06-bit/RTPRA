@@ -30,7 +30,12 @@ export function SimulationProvider({ children }) {
     const token = localStorage.getItem('token');
     if (!token) return;
 
-    const socket = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000', {
+    // Socket server: explicit URL, else the API's origin, else same origin (Vite dev proxy)
+    const apiUrl = import.meta.env.VITE_API_URL;
+    const socketUrl = import.meta.env.VITE_SOCKET_URL
+      || (apiUrl && /^https?:/.test(apiUrl) ? new URL(apiUrl).origin : undefined);
+
+    const socket = io(socketUrl, {
       auth: { token },
       transports: ['websocket'],
     });
